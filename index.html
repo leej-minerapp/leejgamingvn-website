@@ -1,43 +1,312 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeeJ Gaming VN</title>
-<meta name="description" content="LeeJ Gaming VN - cộng đồng gaming và Minecraft server đang được xây dựng.">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#0b1020; color:#e8ecf8; min-height:100vh; display:flex; flex-direction:column; }
-  header { padding:20px 6vw; display:flex; justify-content:space-between; align-items:center; }
-  .logo { font-weight:800; font-size:1.25rem; letter-spacing:.5px; }
-  .logo span { color:#7CFC9A; }
-  main { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px 6vw 80px; }
-  .badge { background:rgba(124,252,154,.12); color:#7CFC9A; border:1px solid rgba(124,252,154,.4); padding:6px 14px; border-radius:999px; font-size:.85rem; margin-bottom:24px; }
-  h1 { font-size:clamp(2.4rem, 7vw, 4.5rem); line-height:1.05; margin-bottom:18px; }
-  h1 span { color:#7CFC9A; }
-  p.lead { max-width:620px; color:#aab4d4; font-size:1.1rem; line-height:1.6; margin-bottom:36px; }
-  .cards { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
-  .card { background:#141b36; border:1px solid #26315e; border-radius:16px; padding:22px 26px; width:240px; text-align:left; }
-  .card h2 { font-size:1.05rem; margin-bottom:8px; }
-  .card p { color:#aab4d4; font-size:.92rem; line-height:1.55; }
-  footer { padding:22px 6vw; text-align:center; color:#6b7699; font-size:.85rem; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeeJ — Thông tin cá nhân &amp; Donate</title>
+  <meta name="description" content="Trang cá nhân LeeJ (Nguyễn Thành Doanh) — Mạng xã hội, ID Game và thông tin ủng hộ qua VietQR." />
+
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-<header>
-  <div class="logo">LeeJ <span>Gaming VN</span></div>
-  <div>leejgamingvn.cv</div>
-</header>
-<main>
-  <div class="badge">Sắp ra mắt</div>
-  <h1>Chào mừng đến với<br><span>LeeJ Gaming VN</span></h1>
-  <p class="lead">Cộng đồng gaming của LeeJ đang được xây dựng. Minecraft server và các nội dung mới sẽ sớm xuất hiện tại đây. Hãy quay lại sau nhé!</p>
-  <div class="cards">
-    <div class="card"><h2>🎮 Minecraft Server</h2><p>Server đang trong quá trình hoàn thiện, hướng tới trải nghiệm công bằng và ổn định cho mọi người chơi.</p></div>
-    <div class="card"><h2>🛡️ Chơi công bằng</h2><p>Hệ thống chống gian lận và dupe đang được phát triển để bảo vệ thành quả của người chơi.</p></div>
-    <div class="card"><h2>🚀 Sắp mở cửa</h2><p>Thông tin mở server, sự kiện và hướng dẫn tham gia sẽ được cập nhật tại trang này.</p></div>
+  <!-- ========================================================================
+       ẢNH NỀN KHÔNG GIAN — HÀNH TINH LEEJ (GIỮ NGUYÊN SẮC NÉT CẢ SÁNG & TỐI)
+       ======================================================================== -->
+  <div class="space-backdrop" aria-hidden="true">
+    <div class="space-bg-image"></div>
+    <div class="space-bg-overlay"></div>
   </div>
-</main>
-<footer>© 2026 LeeJ Gaming VN · leejgamingvn.cv</footer>
+
+  <!-- Âm thanh nền (mặc định tắt, không autoplay, preload="auto" để bấm là phát ngay) -->
+  <audio id="bg-audio" preload="auto"></audio>
+
+  <div class="page-shell">
+    <!-- Thanh tiện ích góc trên bên phải: chỉ 2 nút icon 48x48px -->
+    <header class="top-bar" aria-label="Điều khiển nhạc nền và giao diện">
+      <div class="top-bar-actions">
+        <button
+          id="audio-toggle-panel"
+          class="icon-utility-btn"
+          type="button"
+          title="Bật/tắt nhạc nền"
+          aria-label="Bật/tắt nhạc nền"
+          aria-expanded="false"
+          aria-controls="music-player-panel"
+        ></button>
+
+        <button
+          id="theme-toggle"
+          class="icon-utility-btn"
+          type="button"
+          title="Chuyển giao diện sáng/tối"
+          aria-label="Chuyển giao diện sáng/tối"
+        ></button>
+      </div>
+    </header>
+
+    <!-- Trình phát nhạc mở rộng nằm trong luồng trang (không che nội dung chính) -->
+    <section
+      id="music-player-panel"
+      class="music-panel card hidden"
+      aria-label="Trình phát nhạc nền"
+    >
+      <div class="music-panel-top">
+        <div class="music-track-meta">
+          <span id="player-status-dot" class="music-status-dot" aria-hidden="true"></span>
+          <div class="music-track-text">
+            <span id="player-track-title" class="music-track-title">Highland Ascent</span>
+            <span id="player-time" class="music-time">00:00 / 00:00</span>
+          </div>
+        </div>
+
+        <button
+          id="player-close-btn"
+          class="icon-close-btn"
+          type="button"
+          aria-label="Đóng trình phát nhạc"
+          title="Đóng trình phát nhạc"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="music-panel-body">
+        <div class="music-controls-row">
+          <button
+            id="player-play-btn"
+            class="music-action-btn music-action-primary"
+            type="button"
+            aria-label="Phát hoặc dừng nhạc"
+          ></button>
+
+          <button
+            id="player-mute-btn"
+            class="music-action-btn"
+            type="button"
+            aria-label="Tắt âm hoặc bật âm"
+          ></button>
+
+          <div class="music-volume-wrap" aria-label="Điều chỉnh âm lượng">
+            <button
+              id="player-vol-down"
+              class="vol-step-btn"
+              type="button"
+              aria-label="Giảm âm lượng"
+              title="Giảm âm lượng"
+            >
+              −
+            </button>
+            <input
+              id="player-vol-slider"
+              class="vol-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="70"
+              aria-label="Thanh âm lượng"
+            />
+            <button
+              id="player-vol-up"
+              class="vol-step-btn"
+              type="button"
+              aria-label="Tăng âm lượng"
+              title="Tăng âm lượng"
+            >
+              +
+            </button>
+            <span id="player-vol-value" class="vol-value">70%</span>
+          </div>
+        </div>
+
+        <div class="music-wave-wrap">
+          <canvas
+            id="audio-visualizer"
+            class="audio-visualizer"
+            width="360"
+            height="36"
+            aria-hidden="true"
+          ></canvas>
+          <div
+            id="player-progress-bar"
+            class="music-progress-bar"
+            role="slider"
+            tabindex="0"
+            aria-label="Tiến trình bài nhạc"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="player-progress-fill" class="music-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BỐ CỤC CHÍNH 2 CỘT TRÊN DESKTOP (360px sticky trái + nội dung phải) -->
+    <main class="layout-grid" id="main-content">
+      <!-- CỘT TRÁI: THẺ PROFILE CĂN GIỮA & STICKY -->
+      <aside class="profile-column" aria-label="Thông tin cá nhân">
+        <section class="card profile-card">
+          <div class="profile-avatar-col">
+            <div class="avatar-frame">
+              <div id="profile-avatar" class="avatar-inner"></div>
+              <span class="online-dot-badge" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="profile-details-col">
+            <div class="profile-heading-block">
+              <h1 id="profile-name" class="profile-name">LeeJ</h1>
+              <p id="profile-realname" class="profile-realname">Nguyễn Thành Doanh</p>
+            </div>
+
+            <div class="profile-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="profile-status-text">Online • Sẵn sàng leo rank</span>
+            </div>
+
+            <p id="profile-bio" class="profile-bio"></p>
+
+            <div id="profile-badges" class="profile-badges" aria-label="Vai trò"></div>
+
+            <div class="profile-cta-group">
+              <a href="#donate-section" class="btn btn-primary">Ủng hộ mình</a>
+              <a href="#socials-section" class="btn btn-secondary">Kết nối</a>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CỘT PHẢI: MẠNG XÃ HỘI, ID GAME, DONATE -->
+      <div class="content-column">
+        <!-- 1. MẠNG XÃ HỘI -->
+        <section id="socials-section" class="content-section" aria-labelledby="socials-heading">
+          <h2 id="socials-heading" class="section-heading">Mạng xã hội</h2>
+          <div id="socials-grid" class="socials-grid"></div>
+        </section>
+
+        <!-- 2. ID GAME -->
+        <section id="games-section" class="content-section" aria-labelledby="games-heading">
+          <h2 id="games-heading" class="section-heading">ID Game</h2>
+          <div id="games-list" class="games-list"></div>
+        </section>
+
+        <!-- 3. ỦNG HỘ / DONATE -->
+        <section id="donate-section" class="content-section" aria-labelledby="donate-heading">
+          <h2 id="donate-heading" class="section-heading">
+            <span id="donate-title-text">Ủng hộ / Donate</span>
+          </h2>
+
+          <div class="card donate-card">
+            <p id="donate-description" class="donate-description"></p>
+
+            <div class="donate-layout">
+              <!-- Cột QR (giữ nguyên nền trắng rõ nét) -->
+              <div class="donate-qr-col">
+                <button
+                  id="qr-preview-btn"
+                  class="qr-card-btn"
+                  type="button"
+                  aria-label="Phóng to mã QR chuyển khoản"
+                >
+                  <span class="qr-white-surface">
+                    <img
+                      id="donate-qr-img"
+                      class="donate-qr-img"
+                      alt="Mã VietQR MB Bank"
+                      loading="eager"
+                    />
+                  </span>
+                  <span class="qr-zoom-label">Bấm để phóng to mã QR</span>
+                </button>
+              </div>
+
+              <!-- Cột thông tin ngân hàng & nút sao chép -->
+              <div class="donate-info-col">
+                <h3 id="donate-bank-name" class="donate-bank-name"></h3>
+
+                <div class="donate-amounts-block">
+                  <span class="field-label">Gợi ý mức ủng hộ (tùy chọn)</span>
+                  <div id="donate-amount-chips" class="amount-chips" role="group" aria-label="Chọn mức ủng hộ gợi ý"></div>
+                </div>
+
+                <div class="donate-field">
+                  <div class="field-content">
+                    <span class="field-label">Số tài khoản</span>
+                    <code id="donate-account-no" class="mono-value"></code>
+                  </div>
+                  <button id="copy-account-btn" class="btn btn-copy" type="button"></button>
+                </div>
+
+                <div class="donate-field">
+                  <div class="field-content">
+                    <span class="field-label">Chủ tài khoản</span>
+                    <span id="donate-account-name" class="field-strong-value"></span>
+                  </div>
+                  <button id="copy-owner-btn" class="btn btn-copy" type="button"></button>
+                </div>
+
+                <div class="donate-field">
+                  <div class="field-content">
+                    <span class="field-label">Nội dung chuyển khoản</span>
+                    <span id="donate-add-info" class="field-normal-value"></span>
+                  </div>
+                  <button id="copy-note-btn" class="btn btn-copy" type="button"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p id="footer-text"></p>
+    </footer>
+  </div>
+
+  <!-- Modal Phóng To Mã QR -->
+  <div
+    id="qr-modal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-bank-title"
+  >
+    <div class="modal-card card">
+      <div class="modal-header">
+        <h3 id="modal-bank-title" class="modal-title">Quét mã VietQR</h3>
+        <button
+          id="modal-close-btn"
+          class="icon-close-btn"
+          type="button"
+          aria-label="Đóng"
+          title="Đóng"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="modal-account-summary" class="modal-subtitle"></p>
+
+      <div class="modal-qr-frame">
+        <img id="modal-qr-img" class="modal-qr-img" alt="Mã VietQR phóng to" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Thông Báo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>

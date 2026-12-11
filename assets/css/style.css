@@ -1,0 +1,1510 @@
+/* ==========================================================================
+   LEEJ — CHỦ ĐỀ KHÔNG GIAN: HÀNH TINH LEEJ (DARK SPACE & LIGHT SKY)
+   ========================================================================== */
+
+:root {
+  /* Dark Space Mode (Default) — iOS Frosted Dark Glass */
+  --bg-space-top: #040711;
+
+  --bg-glass: rgba(10, 18, 32, 0.42);
+  --bg-glass-hover: rgba(16, 28, 48, 0.56);
+  --bg-glass-nested: rgba(255, 255, 255, 0.06);
+  --bg-glass-nested-hover: rgba(255, 255, 255, 0.12);
+  --bg-card-solid: #0c1424;
+
+  --glass-blur: blur(20px) saturate(160%);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-nested: rgba(255, 255, 255, 0.15);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --glass-rim-nested: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #d4dfee;
+  --text-muted: #b0c2db;
+  --text-on-space: #f8fafc;
+  --text-on-space-muted: #cbd5e1;
+
+  /* Primary Accent: Atmospheric Cyan */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-contrast: #04111f;
+  --accent-soft: rgba(56, 189, 248, 0.2);
+  --accent-warm: #f5b962;
+
+  --status-online: #22c55e;
+
+  --shadow-card: var(--glass-rim), 0 18px 42px rgba(2, 6, 16, 0.44);
+  --shadow-nested: var(--glass-rim-nested);
+  --shadow-modal: var(--glass-rim), 0 28px 70px rgba(0, 0, 0, 0.7);
+
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Large iOS Border Radii */
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 14px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="light"] {
+  /* Light Glass Mode — Vivid Space Background Preserved, Frosted White iOS Glass Cards */
+  --bg-space-top: #040711;
+
+  --bg-glass: rgba(255, 255, 255, 0.56);
+  --bg-glass-hover: rgba(255, 255, 255, 0.68);
+  --bg-glass-nested: rgba(255, 255, 255, 0.35);
+  --bg-glass-nested-hover: rgba(255, 255, 255, 0.52);
+  --bg-card-solid: #ffffff;
+
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-border-nested: rgba(255, 255, 255, 0.54);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --glass-rim-nested: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  --text-primary: #091326;
+  --text-secondary: #1e293b;
+  --text-muted: #2c3e57;
+  /* Text directly over the vivid space background stays crisp light */
+  --text-on-space: #f8fafc;
+  --text-on-space-muted: #e2e8f0;
+
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(2, 132, 199, 0.16);
+  --accent-warm: #d97706;
+
+  --status-online: #16a34a;
+
+  --shadow-card: var(--glass-rim), 0 16px 38px rgba(3, 8, 22, 0.32);
+  --shadow-nested: var(--glass-rim-nested);
+  --shadow-modal: var(--glass-rim), 0 24px 60px rgba(3, 8, 22, 0.4);
+}
+
+/* ==========================================================================
+   BASE & ACCESSIBILITY
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  background-color: var(--bg-space-top);
+  min-height: 100vh;
+  /* Dùng clip thay vì hidden để KHÔNG làm hỏng position: sticky */
+  overflow-x: clip;
+  transition: color 0.25s ease;
+}
+
+a,
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   ẢNH NỀN KHÔNG GIAN — GIỮ NGUYÊN MÀU SẮC & ĐỘ NÉT Ở CẢ SÁNG LẪN TỐI
+   ========================================================================== */
+.space-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-space-top);
+}
+
+.space-bg-image {
+  position: absolute;
+  inset: 0;
+  background-image: url("../images/planet-leej-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Chỉ phủ gradient tối cực nhẹ để chữ tiêu đề nổi bật, KHÔNG phủ trắng ở chế độ Sáng */
+.space-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(4, 8, 18, 0.34) 0%,
+    rgba(4, 8, 18, 0.2) 50%,
+    rgba(4, 8, 18, 0.1) 100%
+  );
+}
+
+/* ==========================================================================
+   PAGE SHELL & TOP BAR (ICON-ONLY 48x48 BUTTONS)
+   ========================================================================== */
+.page-shell {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  /* 24px padding-top + 48px top-bar + 24px margin-bottom = đúng 96px khớp top: 96px của sticky profile */
+  padding: 24px 32px 48px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 48px;
+  margin-bottom: 24px;
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-utility-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.icon-utility-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-hover);
+  color: var(--accent);
+}
+
+.icon-utility-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.icon-utility-btn.is-playing::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-warm);
+}
+
+.icon-utility-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+/* Sóng nhạc nhỏ gọn bên trong nút 48x48 khi nhạc đang phát */
+.mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.mini-eq span {
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+  animation: miniEqBounce 0.9s ease-in-out infinite alternate;
+}
+
+.mini-eq span:nth-child(1) { height: 8px; animation-delay: 0s; }
+.mini-eq span:nth-child(2) { height: 16px; animation-delay: 0.2s; }
+.mini-eq span:nth-child(3) { height: 11px; animation-delay: 0.4s; }
+
+@keyframes miniEqBounce {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+/* ==========================================================================
+   iOS GLASS CARD BASE & BUTTONS
+   ========================================================================== */
+.card {
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-glass-nested);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-nested);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-nested-hover);
+}
+
+.btn-copy {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  flex-shrink: 0;
+  line-height: 0;
+  box-shadow: var(--shadow-nested);
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.btn-copy:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-copy.is-copied {
+  border-color: var(--status-online);
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--status-online);
+}
+
+.btn-copy svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.btn-primary svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   FLOATING MUSIC PLAYER OVERLAY (KHÔNG ĐẨY BỐ CỤC, KHÔNG LÀM LỆCH PROFILE)
+   ========================================================================== */
+.music-panel {
+  position: fixed;
+  top: 84px;
+  right: max(32px, calc((100vw - 1200px) / 2 + 32px));
+  z-index: 400;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  padding: 18px 20px;
+  margin-bottom: 0;
+  box-shadow: var(--shadow-modal);
+}
+
+.music-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.music-track-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.music-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.music-panel.is-playing .music-status-dot {
+  background: var(--accent-warm);
+}
+
+.music-track-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.music-track-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.music-time {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.icon-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-nested);
+  background: var(--bg-glass-nested);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.icon-close-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-nested-hover);
+}
+
+.music-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.music-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.music-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--bg-glass-nested);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.music-action-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-nested-hover);
+}
+
+.music-action-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.music-action-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.music-action-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.music-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vol-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-nested);
+  background: var(--bg-glass-nested);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vol-step-btn:hover {
+  border-color: var(--accent);
+}
+
+.vol-slider {
+  width: 96px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.vol-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-secondary);
+  min-width: 42px;
+  text-align: right;
+}
+
+.music-wave-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.audio-visualizer {
+  width: 100%;
+  height: 36px;
+  display: block;
+  border-radius: 10px;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+}
+
+.music-progress-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.music-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+/* ==========================================================================
+   MAIN 2-COLUMN DESKTOP LAYOUT (>= 1024px)
+   ========================================================================== */
+.layout-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+/* Giữ khoảng trống cột trái đúng 360px trong grid để nội dung bên phải không bị đè */
+.profile-column {
+  width: 360px;
+  min-height: 1px;
+}
+
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   PROFILE CARD — POSITION: FIXED TUYỆT ĐỐI TRÊN DESKTOP (>= 1024PX)
+   ========================================================================== */
+.card.profile-card {
+  position: fixed;
+  top: 96px;
+  left: max(32px, calc((100vw - 1200px) / 2 + 32px));
+  width: 360px;
+  z-index: 20;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.card.profile-card::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.profile-avatar-col {
+  display: flex;
+  justify-content: center;
+}
+
+.avatar-frame {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  flex-shrink: 0;
+}
+
+.avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 2px solid var(--glass-border);
+  background: var(--bg-card-solid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-inner img,
+.avatar-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.online-dot-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--status-online);
+  border: 4px solid var(--bg-card-solid);
+}
+
+.profile-details-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-heading-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-name {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.profile-realname {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--status-online);
+  flex-shrink: 0;
+}
+
+.profile-bio {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.badge-pill {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+  color: var(--text-secondary);
+}
+
+.profile-cta-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  padding-top: 6px;
+}
+
+/* ==========================================================================
+   CONTENT SECTIONS (RIGHT COLUMN)
+   ========================================================================== */
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 24px;
+}
+
+.section-heading {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-on-space);
+  text-shadow: 0 2px 12px rgba(2, 6, 18, 0.72);
+}
+
+/* ==========================================================================
+   1. SOCIALS GRID (2x2 ON DESKTOP & TABLET, 1-COL ON MOBILE)
+   ========================================================================== */
+.socials-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.social-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  min-height: 86px;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.social-card.is-full-width {
+  grid-column: 1 / -1;
+}
+
+.social-card:hover {
+  border-color: var(--social-color, var(--accent));
+  background: var(--bg-glass-hover);
+  transform: translateY(-2px);
+}
+
+.social-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  padding: 0;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+  color: var(--text-primary);
+}
+
+.social-icon-box img,
+.social-icon-box svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+}
+
+.social-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.social-name {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.social-sub {
+  font-size: 15px;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.social-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.social-cta-hint {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.social-arrow {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition), color var(--transition);
+}
+
+.social-card:hover .social-arrow {
+  transform: translateX(3px);
+  color: var(--social-color, var(--accent));
+}
+
+/* ==========================================================================
+   2. GAME IDS LIST
+   ========================================================================== */
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.game-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-hover);
+}
+
+.game-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.game-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  padding: 0;
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+}
+
+.game-icon-box img {
+  width: 36px;
+  height: 36px;
+  display: block;
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+}
+
+.game-icon-box img.is-tft {
+  width: 38px;
+  height: 38px;
+}
+
+.game-icon-box img.is-pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.game-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.game-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-meta {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.game-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.mono-value {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.game-id-pill {
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+}
+
+/* ==========================================================================
+   3. DONATE / VIETQR SECTION (2 COLUMNS INSIDE CARD)
+   ========================================================================== */
+.donate-card {
+  padding: 24px;
+}
+
+.donate-description {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.donate-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.donate-qr-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.qr-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border-nested);
+  background: var(--bg-glass-nested);
+  box-shadow: var(--shadow-nested);
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+}
+
+.qr-card-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-nested-hover);
+  transform: translateY(-2px);
+}
+
+/* Giữ nguyên nền trắng đặc cho mã QR để quét tốt */
+.qr-white-surface {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donate-qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.qr-zoom-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.donate-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.donate-bank-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.donate-amounts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.amount-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.amount-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-nested);
+  background: var(--bg-glass-nested);
+  box-shadow: var(--shadow-nested);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.amount-chip:hover {
+  border-color: var(--accent);
+  background: var(--bg-glass-nested-hover);
+  color: var(--text-primary);
+}
+
+.amount-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.donate-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-glass-nested);
+  border: 1px solid var(--glass-border-nested);
+  box-shadow: var(--shadow-nested);
+}
+
+.field-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.field-strong-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.field-normal-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   MODAL PHÓNG TO QR
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 6, 14, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 26px;
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.modal-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
+
+.modal-qr-frame {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 0;
+  border: 1px solid var(--glass-border);
+}
+
+.modal-qr-img {
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   TOAST & FOOTER
+   ========================================================================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 24px);
+  z-index: 1200;
+  max-width: calc(100vw - 32px);
+  padding: 12px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--accent);
+  box-shadow: var(--shadow-modal);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.site-footer {
+  margin-top: 40px;
+  /* Căn footer sang vùng cột phải trên desktop để không bị khung profile fixed che hoặc đẩy */
+  margin-left: 392px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-on-space-muted);
+  text-shadow: 0 1px 8px rgba(2, 6, 18, 0.7);
+}
+
+/* ==========================================================================
+   TABLET LAYOUT (768px — 1023px) — TẮT STICKY
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .page-shell {
+    max-width: 860px;
+    padding: 16px 24px 44px;
+  }
+
+  .layout-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .profile-column {
+    width: auto;
+    min-height: 0;
+  }
+
+  .card.profile-card {
+    position: static;
+    top: auto;
+    left: auto;
+    width: auto;
+    z-index: auto;
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    text-align: left;
+  }
+
+  .site-footer {
+    margin-left: 0;
+  }
+
+  .music-panel {
+    right: 24px;
+  }
+
+  .profile-details-col,
+  .profile-heading-block {
+    align-items: flex-start;
+  }
+
+  .profile-badges {
+    justify-content: flex-start;
+  }
+
+  .profile-name {
+    font-size: 38px;
+  }
+
+  .profile-cta-group {
+    max-width: 360px;
+  }
+
+  .donate-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .music-panel-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .donate-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .donate-qr-col {
+    align-items: center;
+  }
+
+  .qr-card-btn {
+    max-width: 280px;
+  }
+}
+
+/* ==========================================================================
+   MOBILE LAYOUT (< 640px) — TẮT STICKY, TỐI ƯU HIỆU ỨNG KHÔNG GIAN
+   ========================================================================== */
+@media (max-width: 639px) {
+  .page-shell {
+    padding: 14px 16px 40px;
+  }
+
+  .top-bar {
+    margin-bottom: 14px;
+  }
+
+  .btn,
+  .music-action-btn,
+  .vol-step-btn,
+  .icon-close-btn,
+  .amount-chip {
+    min-height: 48px;
+  }
+
+  .card.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 22px 18px;
+    gap: 16px;
+  }
+
+  .profile-avatar-col {
+    justify-content: center;
+  }
+
+  .avatar-frame {
+    width: 112px;
+    height: 112px;
+  }
+
+  .profile-details-col,
+  .profile-heading-block {
+    align-items: center;
+    width: 100%;
+  }
+
+  .profile-name {
+    font-size: 34px;
+  }
+
+  .profile-realname {
+    font-size: 18px;
+  }
+
+  .profile-badges {
+    justify-content: center;
+  }
+
+  .profile-cta-group {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .socials-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .social-card {
+    padding: 16px;
+  }
+
+  .social-cta-hint {
+    display: none;
+  }
+
+  .game-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .game-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .game-id-pill {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .donate-card {
+    padding: 18px 16px;
+  }
+
+  .donate-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .music-panel {
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+  }
+
+  .music-controls-row,
+  .music-volume-wrap {
+    width: 100%;
+  }
+
+  .vol-slider {
+    flex: 1;
+    width: auto;
+  }
+
+  .field-strong-value {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Chỉnh khung ảnh nền trên mobile để hành tinh nằm gọn phía dưới phải */
+  .space-bg-image {
+    background-position: 68% center;
+  }
+}
+
+/* ==========================================================================
+   FALLBACK CHO TRÌNH DUYỆT KHÔNG HỖ TRỢ BACKDROP-FILTER
+   ========================================================================== */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --bg-glass: rgba(10, 18, 32, 0.88);
+    --bg-glass-hover: rgba(16, 28, 48, 0.94);
+    --bg-glass-nested: rgba(255, 255, 255, 0.1);
+  }
+
+  [data-theme="light"] {
+    --bg-glass: rgba(255, 255, 255, 0.92);
+    --bg-glass-hover: rgba(255, 255, 255, 0.97);
+    --bg-glass-nested: rgba(241, 245, 249, 0.9);
+  }
+}
+
+/* ==========================================================================
+   PREFERS REDUCED MOTION — DỪNG CHUYỂN ĐỘNG TÀU, SÓNG & SAO BĂNG
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .space-ship,
+  .mini-eq span {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
