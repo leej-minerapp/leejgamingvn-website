@@ -532,7 +532,7 @@
     if (iconType === "minecraft") {
       return `
         <span class="game-icon-box" aria-hidden="true">
-          <img src="assets/icons/minecraft.png" alt="Minecraft" width="36" height="36" class="is-pixelated" />
+          <img src="assets/icons/minecraft-icon.png" alt="Minecraft" width="36" height="36" class="is-pixelated" />
         </span>
       `;
     }
